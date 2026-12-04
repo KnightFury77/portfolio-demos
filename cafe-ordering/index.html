@@ -3,76 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chai Corner: order on WhatsApp (demo)</title>
+<title>Chai Corner: WhatsApp ordering | Demo café website</title>
+<meta name="description" content="Demo menu for a fictional café: choose items and send an order request on WhatsApp for staff to review.">
 <style>
-  :root{--ink:#2b1d14;--brand:#a0461e;--bg:#fbf4ea}
+  :root{--ink:#2b1d14;--muted:#6d5646;--brand:#93401a;--bg:#fbf4ea;--line:#e6d5bf;--error:#a4161a}
   *{box-sizing:border-box;margin:0}
-  body{font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-  header{background:var(--brand);color:#fff;padding:28px 20px;text-align:center}
-  main{max-width:980px;margin:auto;padding:24px 20px;display:grid;gap:24px;grid-template-columns:1fr 320px;align-items:start}
-  @media(max-width:720px){main{grid-template-columns:1fr}}
-  .item,aside{background:#fff;border-radius:12px;padding:16px}
-  .item{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-  button{font:600 15px system-ui;border:0;border-radius:8px;padding:8px 14px;background:var(--brand);color:#fff;cursor:pointer}
-  button.q{padding:2px 10px;background:#eadbc8;color:var(--ink)}
-  button:disabled{opacity:.45;cursor:default}
-  aside{position:sticky;top:16px}
+  html{scroll-behavior:smooth}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  :focus-visible{outline:3px solid #1565c0;outline-offset:2px}
+  [hidden]{display:none!important}
+  .demo{position:sticky;top:0;z-index:5;background:#fff3cd;color:#5c4300;text-align:center;font-size:14px;padding:6px 12px}
+  header{background:var(--brand);color:#fff;padding:24px 16px;text-align:center}
+  h1{font-size:30px;line-height:1.2}
+  h2{font-size:22px;margin-bottom:12px}
+  main{max-width:1000px;margin:auto;padding:20px 16px 110px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+  .item,aside{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+  .item small{display:block;color:var(--muted);font-size:15px}
+  aside{position:sticky;top:48px}
+  button,.btn{font:600 16px system-ui,sans-serif;min-height:44px;border:2px solid var(--brand);border-radius:10px;padding:8px 18px;background:var(--brand);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .q{min-width:44px;padding:0;background:#fff;color:var(--brand)}
+  .outline{background:#fff;color:var(--brand)}
   .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
-  .total{font-weight:700;border-top:2px solid #eadbc8;margin:8px 0;padding-top:8px}
-  input{width:100%;font:inherit;padding:10px;border:1px solid #d9c6ad;border-radius:8px;margin-bottom:10px}
-  #send{width:100%}
-  footer{text-align:center;font-size:14px;padding:20px}
+  .controls{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .controls b{min-width:1.5em;text-align:center}
+  .total{font-weight:700;font-size:19px;border-top:2px solid var(--line);margin:8px 0;padding-top:10px}
+  label{display:block;font-weight:600;margin:8px 0 4px}
+  input,textarea{width:100%;font:inherit;min-height:44px;padding:10px;border:1px solid #b99f84;border-radius:10px}
+  [aria-invalid=true]{border:2px solid var(--error)}
+  .error{color:var(--error);font-size:15px;margin-bottom:8px}
+  .wide{width:100%;margin-top:8px}
+  .bubble{white-space:pre-wrap;overflow-wrap:anywhere;background:#dcf8c6;border-radius:12px;padding:12px;margin-top:12px}
+  .small{font-size:14px;color:var(--muted);margin-top:8px}
+  .bar{position:fixed;left:12px;right:12px;bottom:12px;justify-content:space-between;box-shadow:0 6px 20px #0004;display:none}
+  footer{text-align:center;font-size:14px;color:var(--muted);padding:16px 16px 90px}
+  @media(max-width:760px){
+    main{grid-template-columns:minmax(0,1fr)}
+    aside{position:static;scroll-margin-top:52px}
+    .bar{display:flex}
+  }
 </style>
 </head>
 <body>
-<header><h1>Chai Corner</h1><p>Pick your items and send the order on WhatsApp</p></header>
+<p class="demo">Demo website. Chai Corner is a fictional café with sample prices.</p>
+<header><h1>Chai Corner</h1><p>Choose your items and send an order request on WhatsApp. Staff confirm it.</p></header>
 <main>
-  <section id="menu" aria-label="Menu"></section>
-  <aside aria-live="polite">
-    <h2>Your order</h2>
+  <section aria-labelledby="menu-title"><h2 id="menu-title">Menu</h2><div id="menu"></div></section>
+  <aside id="order" aria-labelledby="order-title">
+    <h2 id="order-title" tabindex="-1">Your order</h2>
+    <p id="empty">Your order is empty. Add something from the menu.</p>
     <div id="cart"></div>
-    <div class="row total"><span>Total</span><span id="total"></span></div>
-    <input id="name" placeholder="Your name" aria-label="Your name" autocomplete="name">
-    <button id="send">Send order on WhatsApp</button>
+    <div class="row total" aria-live="polite"><span>Total</span><span id="total"></span></div>
+    <form id="form" novalidate>
+      <label for="name">Your name</label>
+      <input id="name" autocomplete="name" maxlength="60" required aria-describedby="name-error">
+      <p class="error" id="name-error"></p>
+      <label for="note">Note for the café (optional)</label>
+      <textarea id="note" rows="2" maxlength="200"></textarea>
+      <button class="wide" id="review" type="submit">Preview order request</button>
+    </form>
+    <p class="small" id="status" role="status">An order request is not confirmed until the café replies.</p>
+    <div class="bubble" id="message" hidden></div>
+    <a class="btn wide" id="send" target="_blank" rel="noopener" hidden>Open in WhatsApp</a>
+    <button class="wide outline" id="copy" type="button" hidden>Copy message</button>
   </aside>
 </main>
-<footer>Demo project. Chai Corner is not a real café.</footer>
+<a class="btn bar" id="bar" href="#order" hidden></a>
+<footer>Chai Corner is a fictional café. This page is a design demo.</footer>
 <script>
-  const MENU = [['Masala chai',20],['Filter coffee',30],['Samosa (2 pcs)',30],['Bun maska',40],['Veg sandwich',70],['Cold coffee',90]];
+  // For a real café, set the WhatsApp number with country code and digits only, e.g. '91XXXXXXXXXX'.
+  // Empty = demo mode: the message is previewed and nothing can be sent.
+  const WHATSAPP_NUMBER = '';
+
+  const MENU = [['Masala chai', 20], ['Filter coffee', 30], ['Samosa (2 pcs)', 30], ['Bun maska', 40], ['Veg sandwich', 70], ['Cold coffee', 90]];
+  const MAX = 20;
   const qty = {};
   const total = q => MENU.reduce((s, [n, p]) => s + p * (q[n] || 0), 0);
   console.assert(total({'Masala chai': 2, 'Bun maska': 1}) === 80, 'total() is wrong');
+  function buildMessage(q, name, note) {
+    return [
+      'Hello Chai Corner, I would like to place an order request.',
+      '',
+      `Name: ${name}`,
+      ...MENU.filter(([n]) => q[n]).map(([n, p]) => `${q[n]} x ${n} = ₹${p * q[n]}`),
+      `Total: ₹${total(q)}`,
+      ...(note ? [`Note: ${note}`] : []),
+      '',
+      'Please confirm the order and pickup time.'
+    ].join('\n');
+  }
 
-  const change = (name, by) => { qty[name] = Math.max(0, (qty[name] || 0) + by); draw(); };
+  const $ = id => document.getElementById(id);
   const el = (tag, text, cls) => Object.assign(document.createElement(tag), {textContent: text, className: cls || ''});
-  const button = (text, label, onclick, cls) => { const b = el('button', text, cls); b.ariaLabel = label; b.onclick = onclick; return b; };
+  const button = (text, label, onclick, cls) => { const b = el('button', text, cls); b.type = 'button'; b.setAttribute('aria-label', label); b.onclick = onclick; return b; };
+  const addButtons = {};
+
+  function reset() {
+    $('message').hidden = $('send').hidden = $('copy').hidden = true;
+    $('status').textContent = 'An order request is not confirmed until the café replies.';
+  }
+  function change(name, by) {
+    qty[name] = Math.min(MAX, Math.max(0, (qty[name] || 0) + by));
+    // The cart is rebuilt, so put keyboard focus back on the same control.
+    const focused = document.activeElement?.closest('#cart') && document.activeElement.getAttribute('aria-label');
+    reset();
+    draw();
+    if (focused) ($('cart').querySelector(`[aria-label="${focused}"]`) || addButtons[name]).focus();
+  }
 
   for (const [name, price] of MENU) {
     const row = el('div', '', 'item');
-    row.append(el('span', `${name} · ₹${price}`), button('Add', `Add ${name}`, () => change(name, 1)));
-    menu.append(row);
+    const label = el('span', name);
+    label.append(el('small', `₹${price}`));
+    addButtons[name] = button('Add', `Add ${name}`, () => change(name, 1));
+    row.append(label, addButtons[name]);
+    $('menu').append(row);
   }
 
   function draw() {
     const picked = MENU.filter(([n]) => qty[n]);
-    cart.replaceChildren(...(picked.length ? picked.map(([n]) => {
+    const count = picked.reduce((s, [n]) => s + qty[n], 0);
+    $('cart').replaceChildren(...picked.map(([n]) => {
       const row = el('div', '', 'row');
-      const controls = el('span', '');
-      controls.append(button('−', `Remove one ${n}`, () => change(n, -1), 'q'), ` ${qty[n]} `, button('+', `Add one ${n}`, () => change(n, 1), 'q'));
+      const controls = el('span', '', 'controls');
+      controls.append(
+        button('−', `Remove one ${n}`, () => change(n, -1), 'q'),
+        el('b', String(qty[n])),
+        button('+', `Add one ${n}`, () => change(n, 1), 'q'),
+        button('✕', `Remove all ${n}`, () => change(n, -MAX), 'q'));
       row.append(el('span', n), controls);
       return row;
-    }) : [el('p', 'Nothing added yet.')]));
-    document.getElementById('total').textContent = '₹' + total(qty);
-    send.disabled = !picked.length;
+    }));
+    $('empty').hidden = count > 0;
+    $('total').textContent = '₹' + total(qty);
+    $('review').disabled = !count;
+    $('bar').hidden = !count;
+    $('bar').textContent = `View order · ${count} item${count === 1 ? '' : 's'} · ₹${total(qty)}`;
   }
 
-  send.onclick = () => {
-    const lines = MENU.filter(([n]) => qty[n]).map(([n, p]) => `${qty[n]} x ${n} = ₹${p * qty[n]}`);
-    const who = document.getElementById('name').value.trim() || 'Guest';
-    const text = `Order from ${who}\n${lines.join('\n')}\nTotal: ₹${total(qty)}`;
-    // Demo: no number, so WhatsApp asks who to send to. Use wa.me/<shop number> for a real client.
-    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
-  };
+  $('form').addEventListener('input', reset);
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!total(qty)) return;
+    const name = $('name').value.trim();
+    const bad = name.length < 2;
+    $('name').setAttribute('aria-invalid', bad);
+    $('name-error').textContent = bad ? 'Enter your name.' : '';
+    if (bad) { reset(); $('name').focus(); return; }
+    const text = buildMessage(qty, name, $('note').value.trim());
+    $('message').textContent = text;
+    $('message').hidden = $('copy').hidden = false;
+    if (WHATSAPP_NUMBER) {
+      $('send').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      $('send').hidden = false;
+      $('status').textContent = 'Check the message, then open WhatsApp to send it.';
+    } else {
+      $('status').textContent = 'Demo mode: this is the request the café would receive. Nothing has been sent.';
+    }
+  });
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('message').textContent);
+      $('status').textContent = 'Message copied.';
+    } catch {
+      $('status').textContent = 'Copy is blocked here. Select the message text and copy it.';
+    }
+  });
 
   // ?demo fills a sample order for screenshots
   if (location.search === '?demo') Object.assign(qty, {'Masala chai': 2, 'Samosa (2 pcs)': 1, 'Veg sandwich': 1});
