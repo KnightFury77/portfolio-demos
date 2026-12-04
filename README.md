@@ -21,6 +21,7 @@ For a real business, set `WHATSAPP_NUMBER` near the top of the script in that pa
 
 Add `?demo` to the café URL to start with a sample order.
 
-## Online preview (not switched on)
+## Online preview
 
-GitHub repo, Settings, Pages, "Deploy from a branch", branch `main`, folder `/ (root)`, Save.
+- [Dental clinic](https://knightfury77.github.io/portfolio-demos/clinic-landing/)
+- [Café WhatsApp ordering](https://knightfury77.github.io/portfolio-demos/cafe-ordering/)
