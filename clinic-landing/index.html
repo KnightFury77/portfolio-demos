@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmileCare Dental (demo)</title>
+<style>
+  :root{--ink:#10303a;--brand:#0f7c8c;--soft:#eef7f8}
+  *{box-sizing:border-box;margin:0}
+  html{scroll-behavior:smooth}
+  body{font:16px/1.6 system-ui,sans-serif;color:var(--ink)}
+  .wrap{max-width:960px;margin:auto;padding:0 20px}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;flex-wrap:wrap;gap:8px}
+  nav b{font-size:20px;color:var(--brand)}
+  nav a{margin-left:18px;color:var(--ink);text-decoration:none}
+  .hero{background:linear-gradient(135deg,#0f7c8c,#0b4f5c);color:#fff;padding:64px 0}
+  h1{font-size:clamp(30px,5vw,48px);line-height:1.15;max-width:620px}
+  .btn{display:inline-block;background:#ffd166;color:#10303a;padding:12px 22px;border:0;border-radius:8px;font:600 16px system-ui;text-decoration:none;margin-top:22px;cursor:pointer}
+  section.wrap{padding-block:40px}
+  h2{margin-bottom:20px}
+  .hero p{margin-top:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--soft);border-radius:12px;padding:20px}
+  form{display:grid;gap:12px;max-width:460px}
+  label{display:grid;gap:4px;font-weight:600}
+  input,select{font:inherit;padding:10px;border:1px solid #b9d3d8;border-radius:8px}
+  footer{background:var(--ink);color:#cfe3e6;padding:24px 0;font-size:14px}
+</style>
+</head>
+<body>
+<header class="wrap"><nav><b>SmileCare Dental</b><div><a href="#services">Services</a><a href="#hours">Hours</a><a href="#book">Book</a></div></nav></header>
+<main>
+  <div class="hero"><div class="wrap">
+    <h1>Gentle dental care for the whole family</h1>
+    <p>Check-ups, cleaning and cosmetic dentistry in one friendly clinic.</p>
+    <a class="btn" href="#book">Request an appointment</a>
+  </div></div>
+  <section class="wrap" id="services"><h2>Services</h2><div class="grid">
+    <div class="card"><h3>Check-up &amp; cleaning</h3><p>Regular visits that catch problems early.</p></div>
+    <div class="card"><h3>Fillings &amp; root canal</h3><p>Careful treatment, explained before we start.</p></div>
+    <div class="card"><h3>Whitening &amp; aligners</h3><p>Options to improve the look of your smile.</p></div>
+  </div></section>
+  <section class="wrap" id="hours"><h2>Hours &amp; location</h2><div class="grid">
+    <div class="card"><h3>Open</h3><p>Monday to Saturday<br>10:00 AM to 7:00 PM</p></div>
+    <div class="card"><h3>Visit</h3><p>Sample address, Main Road<br>Hyderabad</p></div>
+  </div></section>
+  <section class="wrap" id="book"><h2>Request an appointment</h2>
+    <form id="form">
+      <label>Name <input name="name" required autocomplete="name"></label>
+      <label>Service <select name="service"><option>Check-up &amp; cleaning</option><option>Fillings &amp; root canal</option><option>Whitening &amp; aligners</option></select></label>
+      <label>Preferred date <input type="date" name="date" required></label>
+      <button class="btn">Send on WhatsApp</button>
+    </form>
+  </section>
+</main>
+<footer><div class="wrap">Demo project. SmileCare Dental is not a real clinic.</div></footer>
+<script>
+  form.date.min = new Date().toLocaleDateString('en-CA');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const text = `Appointment request\nName: ${f.get('name')}\nService: ${f.get('service')}\nDate: ${f.get('date')}`;
+    // Demo: no number, so WhatsApp asks who to send to. Use wa.me/<clinic number> for a real client.
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  });
+</script>
+</body>
+</html>

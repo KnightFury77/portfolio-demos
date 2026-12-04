@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chai Corner: order on WhatsApp (demo)</title>
+<style>
+  :root{--ink:#2b1d14;--brand:#a0461e;--bg:#fbf4ea}
+  *{box-sizing:border-box;margin:0}
+  body{font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:var(--brand);color:#fff;padding:28px 20px;text-align:center}
+  main{max-width:980px;margin:auto;padding:24px 20px;display:grid;gap:24px;grid-template-columns:1fr 320px;align-items:start}
+  @media(max-width:720px){main{grid-template-columns:1fr}}
+  .item,aside{background:#fff;border-radius:12px;padding:16px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  button{font:600 15px system-ui;border:0;border-radius:8px;padding:8px 14px;background:var(--brand);color:#fff;cursor:pointer}
+  button.q{padding:2px 10px;background:#eadbc8;color:var(--ink)}
+  button:disabled{opacity:.45;cursor:default}
+  aside{position:sticky;top:16px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+  .total{font-weight:700;border-top:2px solid #eadbc8;margin:8px 0;padding-top:8px}
+  input{width:100%;font:inherit;padding:10px;border:1px solid #d9c6ad;border-radius:8px;margin-bottom:10px}
+  #send{width:100%}
+  footer{text-align:center;font-size:14px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>Chai Corner</h1><p>Pick your items and send the order on WhatsApp</p></header>
+<main>
+  <section id="menu" aria-label="Menu"></section>
+  <aside aria-live="polite">
+    <h2>Your order</h2>
+    <div id="cart"></div>
+    <div class="row total"><span>Total</span><span id="total"></span></div>
+    <input id="name" placeholder="Your name" aria-label="Your name" autocomplete="name">
+    <button id="send">Send order on WhatsApp</button>
+  </aside>
+</main>
+<footer>Demo project. Chai Corner is not a real café.</footer>
+<script>
+  const MENU = [['Masala chai',20],['Filter coffee',30],['Samosa (2 pcs)',30],['Bun maska',40],['Veg sandwich',70],['Cold coffee',90]];
+  const qty = {};
+  const total = q => MENU.reduce((s, [n, p]) => s + p * (q[n] || 0), 0);
+  console.assert(total({'Masala chai': 2, 'Bun maska': 1}) === 80, 'total() is wrong');
+
+  const change = (name, by) => { qty[name] = Math.max(0, (qty[name] || 0) + by); draw(); };
+  const el = (tag, text, cls) => Object.assign(document.createElement(tag), {textContent: text, className: cls || ''});
+  const button = (text, label, onclick, cls) => { const b = el('button', text, cls); b.ariaLabel = label; b.onclick = onclick; return b; };
+
+  for (const [name, price] of MENU) {
+    const row = el('div', '', 'item');
+    row.append(el('span', `${name} · ₹${price}`), button('Add', `Add ${name}`, () => change(name, 1)));
+    menu.append(row);
+  }
+
+  function draw() {
+    const picked = MENU.filter(([n]) => qty[n]);
+    cart.replaceChildren(...(picked.length ? picked.map(([n]) => {
+      const row = el('div', '', 'row');
+      const controls = el('span', '');
+      controls.append(button('−', `Remove one ${n}`, () => change(n, -1), 'q'), ` ${qty[n]} `, button('+', `Add one ${n}`, () => change(n, 1), 'q'));
+      row.append(el('span', n), controls);
+      return row;
+    }) : [el('p', 'Nothing added yet.')]));
+    document.getElementById('total').textContent = '₹' + total(qty);
+    send.disabled = !picked.length;
+  }
+
+  send.onclick = () => {
+    const lines = MENU.filter(([n]) => qty[n]).map(([n, p]) => `${qty[n]} x ${n} = ₹${p * qty[n]}`);
+    const who = document.getElementById('name').value.trim() || 'Guest';
+    const text = `Order from ${who}\n${lines.join('\n')}\nTotal: ₹${total(qty)}`;
+    // Demo: no number, so WhatsApp asks who to send to. Use wa.me/<shop number> for a real client.
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  };
+
+  // ?demo fills a sample order for screenshots
+  if (location.search === '?demo') Object.assign(qty, {'Masala chai': 2, 'Samosa (2 pcs)': 1, 'Veg sandwich': 1});
+  draw();
+</script>
+</body>
+</html>
